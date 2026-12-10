@@ -7,7 +7,6 @@ DANGER_HOVER = "#B91C1C"
 
 
 def ui_scale(window):
-    """Skala tampilan Windows: 100% = 1.0, 125% = 1.25, 150% = 1.5, dst."""
     return max(window.winfo_fpixels("1i") / 96, 1.0)
 
 
