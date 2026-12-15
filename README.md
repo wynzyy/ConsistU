@@ -81,7 +81,6 @@ ConsistU/
 ├── components/             # potongan tampilan yang dipakai ulang
 │   ├── layout.py  sidebar.py  navbar.py  cards.py  dialogs.py  charts.py
 │   └── habit_form.py  challenge_form.py  transaction_form.py
-├── docs/PRESENTASI.md      # bahan presentasi proyek
 └── data/                   # database lokal (dibuat otomatis, jangan dibagikan)
 ```
 
