@@ -48,15 +48,19 @@ class ChallengesFrame(ctk.CTkScrollableFrame):
         for widget in self.body.winfo_children():
             widget.destroy()
         runs = challenge_service.get_challenges(self.user_id)
+        any_active = any(r["status"] == "active" for r in runs)
         for program in challenge_service.get_programs():
             punya_program = [r for r in runs if r["days"] == program["days"]]
             aktif = next((r for r in punya_program if r["status"] == "active"), None)
-            terakhir = punya_program[0] if punya_program else None   # urut terbaru dulu
-            self._build_program_card(program, aktif, terakhir)
+            terakhir = punya_program[0] if punya_program else None
+            prerequisite = program.get("prerequisite")
+            prerequisite_done = (prerequisite is None or any(
+                r["days"] == prerequisite and r["status"] == "completed" for r in runs))
+            self._build_program_card(program, aktif, terakhir, prerequisite_done, any_active)
         self._build_history(runs)
 
     # ---------- Kartu program ----------
-    def _build_program_card(self, program, aktif, terakhir):
+    def _build_program_card(self, program, aktif, terakhir, prerequisite_done, any_active):
         card = ctk.CTkFrame(self.body, corner_radius=12, fg_color=SURFACE,
                             border_width=2, border_color=PRIMARY if aktif else ("#CBD5E1", "#334155"))
         card.pack(fill="x", padx=30, pady=8)
@@ -82,16 +86,16 @@ class ChallengesFrame(ctk.CTkScrollableFrame):
         if aktif:
             self._build_active(card, program, aktif)
         else:
-            self._build_idle(card, program, terakhir)
+            self._build_idle(card, program, terakhir, prerequisite_done, any_active)
 
     def _build_active(self, card, program, run):
         target = program["days"]
         bar = ctk.CTkProgressBar(card, height=10)
-        bar.set(run["done_days"] / target)
+        bar.set(min(1, run["total_progress"] / target))
         bar.pack(fill="x", padx=20, pady=(12, 4))
         ctk.CTkLabel(
             card, text_color=TEXT, font=ctk.CTkFont(size=13, weight="bold"),
-            text=f"{run['done_days']} / {target} hari   •   dimulai "
+            text=f"{run['total_progress']} / {target} hari   •   dimulai "
                  f"{format_tanggal(run['start_date'])}",
         ).pack(anchor="w", padx=20)
         ctk.CTkLabel(
@@ -112,29 +116,47 @@ class ChallengesFrame(ctk.CTkScrollableFrame):
             justify="left", font=ctk.CTkFont(size=12),
         ).pack(anchor="w", padx=20, pady=(6, 16))
 
-    def _build_idle(self, card, program, terakhir):
-        preselect = ()
-        if terakhir is None:
-            teks, warna, tombol = "Belum pernah dimulai.", TEXT_SECONDARY, "Mulai Tantangan"
+    def _build_idle(self, card, program, terakhir, prerequisite_done, any_active):
+        days = program["days"]
+        if not prerequisite_done:
+            prerequisite = 7 if days == 30 else 30
+            teks = f"🔒 Selesaikan tantangan {prerequisite} hari terlebih dahulu."
+            warna = TEXT_SECONDARY
+            tombol = None
+        elif any_active:
+            teks, warna, tombol = "Selesaikan tantangan aktif sebelum memulai tahap lain.", TEXT_SECONDARY, None
+        elif terakhir is None:
+            teks, warna = "Belum pernah dimulai.", TEXT_SECONDARY
+            tombol = "Mulai Tantangan" if days == 7 else f"Lanjutkan ke {days} hari"
         elif terakhir["status"] == "completed":
             teks = f"✅ Terakhir selesai {format_tanggal(terakhir['end_date'])}."
-            warna, tombol = SUCCESS, "Mulai Lagi"
+            warna = SUCCESS
+            tombol = "Mulai Lagi" if days == 7 else f"Lanjutkan ke {days} hari"
         else:
             teks = (f"❌ Terakhir gagal pada {format_tanggal(terakhir['end_date'])} "
-                    f"(progres {terakhir['done_days']}/{program['days']}).")
-            warna, tombol = DANGER_COLOR, "Mulai Lagi"
-        if terakhir is not None:
-            preselect = self._habit_ids_of(terakhir)
+                    f"(progres {terakhir['total_progress']}/{days}).")
+            warna = DANGER_COLOR
+            tombol = "Mulai Lagi" if days == 7 else f"Ulangi tahap {days} hari"
 
         baris = ctk.CTkFrame(card, fg_color="transparent")
         baris.pack(fill="x", padx=20, pady=(10, 16))
         ctk.CTkLabel(baris, text=teks, text_color=warna,
                      font=ctk.CTkFont(size=12)).pack(side="left")
-        ctk.CTkButton(
-            baris, text=tombol, width=140,
-            command=lambda p=program, pre=preselect: ChallengeStartDialog(
-                self, self.user_id, p, on_started=self._reload, preselect=pre),
-        ).pack(side="right")
+        if tombol:
+            if days == 7:
+                action = lambda p=program: ChallengeStartDialog(
+                    self, self.user_id, p, on_started=self._reload)
+            else:
+                action = lambda d=days: self._start_next_stage(d)
+            ctk.CTkButton(baris, text=tombol, width=160, command=action).pack(side="right")
+
+    def _start_next_stage(self, days):
+        try:
+            challenge_service.start_challenge(self.user_id, days)
+        except ValueError as error:
+            InfoDialog(self, title="Tantangan belum dapat dimulai", message=str(error))
+            return
+        self._reload()
 
     def _habit_ids_of(self, run):
         nama = set(run["habit_names"])
@@ -157,7 +179,7 @@ class ChallengesFrame(ctk.CTkScrollableFrame):
             ok = run["status"] == "completed"
             teks = (f"{'✅' if ok else '❌'}  {run['program']}   •   "
                     f"{format_tanggal(run['start_date'])} - {format_tanggal(run['end_date'])}"
-                    f"   •   {run['done_days']}/{run['days']} hari   •   "
+                    f"   •   {run['total_progress']}/{run['days']} hari   •   "
                     f"{'Selesai' if ok else 'Gagal'}")
             ctk.CTkLabel(
                 self.body, text=teks, text_color=TEXT_SECONDARY,
