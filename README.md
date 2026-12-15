@@ -49,23 +49,6 @@ Saat pertama dibuka, database `data/consistu.db` dibuat otomatis. Daftar akun ba
 Setiap kali aplikasi dibuka, perubahan struktur database yang belum diterapkan dijalankan otomatis
 (data lama tidak pernah dihapus atau ditimpa).
 
-## Menjalankan tes
-
-```bash
-python run_tests.py              # semua tes (430 pemeriksaan)
-python run_tests.py habit        # hanya file tes yang namanya memuat "habit"
-python -m tests.test_habit       # satu file langsung, dengan rincian tiap pemeriksaan
-```
-
-`run_tests.py` menjalankan setiap file tes pada **database sementara yang dibuat dari nol**, sehingga
-data aslimu di `data/consistu.db` tidak tersentuh, dan setiap tes sekaligus menguji bahwa seluruh
-migrasi berjalan benar dari kondisi kosong. Tes langsung (`python -m tests.test_...`) memakai database asli
-dan hanya menyentuh akun uji bernama `tes_...`.
-
-`tests/test_integration.py` adalah tes akhir lintas fitur: struktur database, pemisahan data antar akun
-di seluruh tabel (termasuk percobaan mengubah data akun lain), penghapusan akun sampai bersih,
-dan upgrade dari database versi lama.
-
 ## Struktur proyek
 
 ```
@@ -134,9 +117,6 @@ selalu konsisten.
 | `journal_entries` | Entri jurnal |
 | `transactions` | Pemasukan dan pengeluaran (nominal bilangan bulat rupiah) |
 
-**Menambah perubahan struktur:** buat file baru `database/migrations/007_nama.sql` berisi `BEGIN; ... PRAGMA user_version = 7; COMMIT;`.
-Jangan mengubah `schema.sql` atau migrasi lama yang sudah dipakai. Migrasi dijalankan otomatis saat aplikasi dibuka.
-
 ## Keamanan dan privasi
 
 - Kata sandi disimpan sebagai hash **PBKDF2-HMAC-SHA256** dengan **salt acak unik** per akun (600.000 iterasi) dan
@@ -165,11 +145,6 @@ Jangan mengubah `schema.sql` atau migrasi lama yang sudah dipakai. Migrasi dijal
   tahap aktif (bisa diulang); hari tanpa kewajiban dilewati. Tantangan hanya membaca data kebiasaan, tidak mengubahnya.
 - **Analytics:** target harian = kebiasaan wajib hari itu. Target mingguan dan penyelesaian di luar jadwal dicatat tetapi tidak menaikkan persentase harian.
 - **Keuangan:** nominal bilangan bulat rupiah; saldo = total pemasukan - total pengeluaran dan boleh negatif.
-
-## Di luar cakupan (sengaja tidak dibuat)
-
-Reminder, Focus Timer, sinkronisasi cloud, login akun eksternal, integrasi layanan pihak ketiga, fitur sosial antar pengguna,
-anggaran/batas pengeluaran, dan transaksi berulang.
 
 ## Menambah halaman baru
 
