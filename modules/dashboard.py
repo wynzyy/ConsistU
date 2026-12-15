@@ -19,15 +19,12 @@ def short_date(iso):
 
 
 def bar_color(rate):
-    """Warna batang mingguan: hijau penuh, biru cukup, oranye kurang."""
     if rate >= 1:
         return SUCCESS
     return PRIMARY if rate >= 0.5 else WARNING
 
 
 class DashboardFrame(ctk.CTkScrollableFrame):
-    """Dashboard: halaman utama. Hanya menggambar data dari dashboard_service."""
-
     def __init__(self, parent, app):
         super().__init__(parent, fg_color=BG)
         self.app = app
@@ -45,7 +42,6 @@ class DashboardFrame(ctk.CTkScrollableFrame):
     # Menggambar
     # =====================================================================
     def _render(self):
-        """Membaca semua data dari database lalu menggambar ulang seluruh dashboard."""
         for widget in self.winfo_children():
             widget.destroy()
         data = dashboard_service.get_dashboard(self.user_id)
@@ -88,11 +84,6 @@ class DashboardFrame(ctk.CTkScrollableFrame):
 
     # ---------- Pembantu ----------
     def _card(self, parent, judul, stretch=False):
-        """Kartu kosong bertajuk. Mengembalikan frame tempat isi kartu diletakkan.
-
-        stretch=True dipakai untuk kartu TERAKHIR di sebuah kolom: kartu itu melebar ke bawah
-        mengisi sisa tinggi kolom (kolom kiri dan kanan jadi sama tinggi, tanpa lubang kosong),
-        dan isinya ditaruh di tengah ruang sisa tersebut."""
         kartu = ctk.CTkFrame(parent, corner_radius=12, fg_color=SURFACE)
         if stretch:
             kartu.pack(fill="both", expand=True, padx=5, pady=5)
@@ -107,7 +98,6 @@ class DashboardFrame(ctk.CTkScrollableFrame):
         return isi
 
     def _grid_card(self, parent, kolom, judul):
-        """Kartu kosong bertajuk untuk baris bawah (grid 3 kolom)."""
         kartu = ctk.CTkFrame(parent, corner_radius=12, fg_color=SURFACE)
         kartu.grid(row=0, column=kolom, sticky="nsew", padx=5, pady=5)
         ctk.CTkLabel(kartu, text=judul, text_color=TEXT,
@@ -116,7 +106,6 @@ class DashboardFrame(ctk.CTkScrollableFrame):
 
     def _text(self, parent, teks, ukuran=13, warna=TEXT_SECONDARY, tebal=False, padx=18, pady=(0, 2),
               wrap=0):
-        """wrap = lebar bungkus teks (px), atau "auto" agar mengikuti lebar kartu."""
         label = ctk.CTkLabel(parent, text=teks, text_color=warna, justify="left",
                              wraplength=0 if wrap == "auto" else wrap,
                              font=ctk.CTkFont(size=ukuran, weight="bold" if tebal else "normal"))
@@ -126,17 +115,12 @@ class DashboardFrame(ctk.CTkScrollableFrame):
         return label
 
     def _auto_wrap(self, kartu, label, padx):
-        """Lebar bungkus teks mengikuti lebar kartu, supaya teks tidak menyisakan ruang
-        kosong di sisi kanan. Lebar event dalam piksel layar, wraplength dalam satuan
-        CustomTkinter, jadi dibagi dulu dengan skala layar (mis. 1,5 untuk skala 150%)."""
         def sesuaikan(event):
             skala = getattr(kartu, "_get_widget_scaling", lambda: 1.0)()
             label.configure(wraplength=max(100, int(event.width / skala) - 2 * padx))
         kartu.bind("<Configure>", sesuaikan)
 
     def _link(self, parent, teks, halaman, padx=14, bawah=False):
-        """Tombol tautan ke halaman lain. bawah=True menempelkannya di dasar kartu, jadi
-        tautan di baris kartu yang sama sejajar walau isi kartunya beda tinggi."""
         tombol = ctk.CTkButton(parent, text=teks, height=28, fg_color="transparent",
                                text_color=PRIMARY, hover_color=("#E2E8F0", "#334155"),
                                anchor="w", font=ctk.CTkFont(size=13),
@@ -206,7 +190,6 @@ class DashboardFrame(ctk.CTkScrollableFrame):
                      font=ctk.CTkFont(size=12)).pack(side="right")
 
     def _toggle(self, habit_id, var):
-        """Centang dari dashboard: sama persis dengan di My Habits (lewat progress_service)."""
         pesan = []
         try:
             if var.get():
