@@ -145,13 +145,6 @@ selalu konsisten.
 - **Analytics:** target harian = kebiasaan wajib hari itu. Target mingguan dan penyelesaian di luar jadwal dicatat tetapi tidak menaikkan persentase harian.
 - **Keuangan:** nominal bilangan bulat rupiah; saldo = total pemasukan - total pengeluaran dan boleh negatif.
 
-## Menambah halaman baru
-
-1. Buat `services/xxx_service.py` untuk logikanya, dan tes di `tests/test_xxx.py`.
-2. Buat `modules/xxx.py` berisi kelas halaman (menerima `parent` dan `app`, hanya memanggil layanan).
-3. Daftarkan di `PAGES` dalam `components/layout.py`; menu sidebar yang sesuai otomatis aktif.
-
-
 ## Dosen Pengampu: Sabrina Amelialevi, S.Kom., M.Kom.
 ## Anggota Kelompok:
 1. Erwin Apriansyah 26031554060
