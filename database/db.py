@@ -1,14 +1,15 @@
+import os
 import sqlite3
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR/ "data"
-DB_PATH = DATA_DIR/ "consistu.db"
+DB_PATH = Path(os.environ.get("CONSISTU_DB") or DATA_DIR / "consistu.db")
 SCHEMA_PATH = Path(__file__).resolve().parent/"schema.sql"
 MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 
 def get_connection():
-    DATA_DIR.mkdir(exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
