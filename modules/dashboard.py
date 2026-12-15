@@ -13,7 +13,6 @@ MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "O
 
 
 def short_date(iso):
-    """'2026-12-09' atau '2026-12-09 14:05:00' -> '9 Des 2026'."""
     tahun, bulan, hari = iso[:10].split("-")
     return f"{int(hari)} {MONTH_SHORT[int(bulan) - 1]} {tahun}"
 
@@ -132,7 +131,6 @@ class DashboardFrame(ctk.CTkScrollableFrame):
         return tombol
 
     def _go(self, halaman):
-        """Pindah ke halaman lain lewat pengait yang dipasang MainLayout."""
         pindah = getattr(self.app, "navigate", None)
         if pindah is not None:
             self.after(10, lambda: pindah(halaman))   # tunda: tombol tidak boleh dihapus saat dijalankan
