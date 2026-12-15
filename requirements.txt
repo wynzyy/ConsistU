@@ -1,1 +1,8 @@
-
+# Pustaka luar yang dipakai ConsistU.
+# Pustaka bawaan Python (sqlite3, hashlib, hmac, secrets, datetime, calendar, dll.) tidak perlu dipasang.
+# Pillow ikut terpasang otomatis sebagai kebutuhan customtkinter dan matplotlib.
+#
+# Angka di bawah adalah versi MINIMUM yang kuperkirakan aman; belum diuji pada versi lama.
+# Untuk mencatat versi persis yang berjalan di komputermu, jalankan:  pip freeze > requirements.txt
+customtkinter>=5.2
+matplotlib>=3.7
