@@ -69,7 +69,7 @@ def _challenge_section(user_id, today):
     ditampilkan = []
     for c in aktif[:MAX_CHALLENGES_SHOWN]:
         ditampilkan.append({
-            "id": c["id"], "name": c["program"], "days": c["days"], "done_days": c["done_days"],
+            "id": c["id"], "name": c["program"], "days": c["days"], "done_days": c["total_progress"],
             "today_done": sum(1 for i in c["today_items"] if i["done"]),
             "today_total": len(c["today_items"]),
         })
