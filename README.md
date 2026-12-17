@@ -54,7 +54,6 @@ Setiap kali aplikasi dibuka, perubahan struktur database yang belum diterapkan d
 ```
 ConsistU/
 ├── main.py                 # titik masuk: jendela utama dan perpindahan halaman
-├── run_tests.py            # menjalankan semua tes pada database sementara
 ├── requirements.txt
 ├── database/
 │   ├── db.py               # koneksi SQLite (foreign key aktif) dan pelaksana migrasi
